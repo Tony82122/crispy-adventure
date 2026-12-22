@@ -14,6 +14,8 @@ module.exports = merge(common, {
         { from: 'img', to: 'img' },
         { from: 'css', to: 'css' },
         { from: 'js/huffman.js', to: 'js/huffman.js' },
+        { from: 'hash-table.html', to: 'hash-table.html' },
+        { from: 'js/hash-table.js', to: 'js/hash-table.js' },
         { from: 'js/vendor', to: 'js/vendor' },
         { from: 'icon.svg', to: 'icon.svg' },
         { from: 'favicon.ico', to: 'favicon.ico' },

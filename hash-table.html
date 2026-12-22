@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hash Table</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#eef2f6;color:#182334;font:16px system-ui,sans-serif}
+    main{max-width:1150px;margin:36px auto;padding:0 20px}
+    h1{margin-bottom:6px}p{line-height:1.6}
+    .card{background:white;border:1px solid #dbe2ea;border-radius:16px;padding:20px;margin:18px 0}
+    .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+    label{display:flex;flex-direction:column;gap:6px}
+    input,textarea{padding:10px;border:1px solid #aab8ca;border-radius:8px;font:inherit}
+    input{width:120px}textarea{width:100%;min-height:70px;resize:vertical}
+    button{padding:11px 16px;border:0;border-radius:8px;background:#e7edf6;color:#182334;font:inherit;cursor:pointer}
+    button:disabled{opacity:.4;cursor:default}
+    .muted{color:#526477;font-size:14px}
+    #error{color:#b6203b;min-height:24px}
+    #message{min-height:28px;font-weight:600}
+    #table-wrap{overflow-x:auto}
+    table{border-collapse:collapse;min-width:100%;text-align:center}
+    th,td{border:1px solid #dbe2ea;padding:10px;min-width:60px}
+    th{background:#eef2f6;font-weight:600}
+    td.active{background:#fff0c2;outline:2px solid #dba51d;outline-offset:-2px}
+    #array{overflow-wrap:anywhere;font-family:ui-monospace,monospace}
+    code{background:#eef2f6;padding:2px 5px}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Hash Table</h1>
+  <p>Insert integer keys using quadratic probing. Step through each collision and insertion.</p>
+  <section class="card">
+    <div class="controls">
+      <label for="size">Table size<input id="size" type="number" min="1" max="100" step="1" value="10"></label>
+      <label for="modulus">Hash modulus<input id="modulus" type="number" min="1" max="100" step="1" value="2"></label>
+    </div>
+    <p><label for="keys">Keys (comma- or space-separated)
+      <textarea id="keys" spellcheck="false">12, 22, 32, 42, 15, 25, 35, 45</textarea>
+    </label></p>
+    <div class="controls">
+      <button id="build">Insert keys</button>
+      <button id="example">Load example</button>
+      <button id="reset">Reset</button>
+    </div>
+    <p id="error" role="status" aria-live="polite"></p>
+  </section>
+  <section class="card">
+    <div class="controls">
+      <button id="first">First step</button>
+      <button id="prev">Previous step</button>
+      <button id="next">Next step</button>
+      <button id="last">Final step</button>
+      <span id="counter"></span>
+    </div>
+    <p id="message" aria-live="polite"></p>
+    <div id="table-wrap">
+      <table aria-label="Hash table"><thead id="indices"></thead><tbody id="slots"></tbody></table>
+    </div>
+    <p id="array"></p>
+  </section>
+  <details class="card">
+    <summary>How quadratic probing works</summary>
+    <p>For each key, calculate <code>h(key) = key mod hash modulus</code>. Try
+      <code>(h(key) + i²) mod table size</code> for i = 0, 1, 2, and so on.
+      Negative keys use a non-negative remainder. Duplicate keys are ignored.</p>
+    <p>Quadratic probing may revisit slots and fail even when the table has empty slots.
+      The operation stops when no slot in the probe sequence is available.</p>
+  </details>
+</main>
+<script src="js/hash-table.js"></script>
+</body>
+</html>
