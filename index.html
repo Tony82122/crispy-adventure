@@ -91,7 +91,7 @@
 <header><strong>Algorithms Practice </strong>
   <p>Select an algorithm. Your progress stays available when switching pages.</p>
   <nav aria-label="Algorithms"><a href="#red-black">Red-black tree</a><a href="#heaps">Min / max heaps</a><a
-    href="#hash-table">Hash table</a></nav>
+    href="#hash-table">Hash table</a><a href="#tree-checker">Red-black tree checker</a></nav>
 </header>
 <div id="pages"></div>
 <script>(function () {
@@ -125,15 +125,17 @@
 
   function route() {
     let key = location.hash.slice(1);
-    if (key !== 'hash-table' && !Object.hasOwn(sources, key)) key = 'red-black';
+    const externalPages = { 'hash-table': 'hash-table.html', 'tree-checker': 'tree-checker.html' };
+    if (!Object.hasOwn(externalPages, key) && !Object.hasOwn(sources, key)) key = 'red-black';
     if (!frames[key]) {
       let f = document.createElement('iframe');
       f.title = ({
         'red-black': 'Red-black tree',
         heaps: 'Min and max heaps',
-        'hash-table': 'Hash table'
+        'hash-table': 'Hash table',
+        'tree-checker': 'Red-black tree checker'
       })[key];
-      if (key === 'hash-table') f.src = 'hash-table.html';
+      if (Object.hasOwn(externalPages, key)) f.src = externalPages[key];
       else f.srcdoc = sources[key];
       document.getElementById('pages').append(f);
       frames[key] = f;

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Red-black Tree Checker</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#eef2f6;color:#182334;font:16px system-ui,sans-serif}
+    main{max-width:1150px;margin:36px auto;padding:0 20px}
+    p{line-height:1.6}
+    .card{background:white;border:1px solid #dbe2ea;border-radius:16px;padding:20px;margin:18px 0}
+    .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+    label{display:flex;flex-direction:column;gap:6px}
+    input,select{padding:10px;border:1px solid #aab8ca;border-radius:8px;font:inherit}
+    input{width:150px}
+    button{padding:11px 16px;border:0;border-radius:8px;background:#e7edf6;color:#182334;font:inherit;cursor:pointer}
+    button:disabled{opacity:.4;cursor:default}
+    #error,.invalid{color:#b6203b}.valid{color:#247447}
+    #error{min-height:24px}
+    #canvas{overflow:auto}
+    svg{display:block;min-width:100%;height:auto}
+    li{padding:3px}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Red-black Tree Checker</h1>
+  <p>Recreate a tree by entering each node's value, color, and position. The checker validates it as entered; it never rearranges or recolors nodes.</p>
+  <section class="card">
+    <form id="node-form" class="controls">
+      <label for="value">Value<input id="value" type="number" step="1" placeholder="e.g. 44"></label>
+      <label for="color">Color<select id="color"><option value="black">Black</option><option value="red">Red</option></select></label>
+      <label for="parent">Parent<select id="parent"><option value="">Root</option></select></label>
+      <label for="side">Position<select id="side"><option value="left">Left child</option><option value="right">Right child</option></select></label>
+      <button type="submit">Add node</button>
+    </form>
+    <p id="error" role="status" aria-live="polite"></p>
+    <div class="controls">
+      <button id="undo" type="button">Undo last node</button>
+      <button id="example" type="button">Load screenshot example</button>
+      <button id="reset" type="button">Reset</button>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Tree</h2>
+    <div id="canvas"><svg id="tree" role="img" aria-label="Tree being checked"></svg></div>
+  </section>
+  <section class="card" aria-live="polite">
+    <h2 id="verdict">Enter a root to begin.</h2>
+    <ul id="issues"></ul>
+  </section>
+  <details class="card">
+    <summary>Rules checked</summary>
+    <p>The root is black; every red node has black children; every path from a node to a missing (black NIL) child has the same number of black nodes; and every value obeys binary search tree ordering. Duplicate values are not allowed.</p>
+  </details>
+</main>
+<script src="js/tree-checker.js"></script>
+</body>
+</html>
