@@ -7,9 +7,9 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 function setup() {
-  const ids = ['size', 'modulus', 'method', 'second-modulus', 'second-modulus-label', 'keys', 'example', 'reset', 'message', 'indices', 'slots', 'array', 'error', 'result'];
+  const ids = ['size', 'modulus', 'method', 'second-modulus', 'second-modulus-label', 'key', 'insert-form', 'example', 'reset', 'message', 'indices', 'slots', 'array', 'error', 'result'];
   const element = () => ({
-    value: '', textContent: '', disabled: false, children: [],
+    value: '', textContent: '', hidden: false, children: [],
     appendChild(child) { this.children.push(child); },
     replaceChildren(...children) { this.children = children; }
   });
@@ -19,141 +19,137 @@ function setup() {
   elements.method.value = 'quadratic';
   elements['second-modulus'].value = '7';
   elements['second-modulus-label'].hidden = true;
-  elements.keys.value = '12, 22, 32, 42, 15, 25, 35, 45';
   const document = { getElementById: id => elements[id], createElement: element };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, 'hash-table.js'), 'utf8'), { document });
   return elements;
 }
 
-test('displays the screenshot example immediately', () => {
+function insert(el, key) {
+  el.key.value = String(key);
+  let prevented = false;
+  el['insert-form'].onsubmit({ preventDefault() { prevented = true; } });
+  assert.equal(prevented, true);
+}
+
+test('individual submissions update immediately, clear input, and retain prior keys', () => {
   const el = setup();
+  assert.equal(el.array.textContent, '[_, _, _, _, _, _, _, _, _, _]');
+  insert(el, 10);
+  assert.equal(el.key.value, '');
+  assert.equal(el.array.textContent, '[10, _, _, _, _, _, _, _, _, _]');
+  insert(el, 20);
+  assert.equal(el.array.textContent, '[10, 20, _, _, _, _, _, _, _, _]');
+  insert(el, -1);
+  assert.equal(el.array.textContent, '[10, 20, -1, _, _, _, _, _, _, _]');
+});
+
+test('example and reset operate on the stored keys', () => {
+  const el = setup();
+  el.example.onclick();
   assert.equal(el.array.textContent, '[12, 22, 15, _, 32, 25, 45, 35, _, 42]');
-  assert.equal(el.result.hidden, false);
+  el.reset.onclick();
+  assert.equal(el.array.textContent, '[_, _, _, _, _, _, _, _, _, _]');
+  insert(el, 12);
+  assert.equal(el.array.textContent, '[12, _, _, _, _, _, _, _, _, _]');
 });
 
-test('duplicate and negative keys use non-negative hash values', () => {
+test('linear probing fills the table and refuses an extra key without losing data', () => {
   const el = setup();
-  el.keys.value = '-1, 0, -1';
-  el.keys.oninput();
-  assert.equal(el.array.textContent, '[0, -1, _, _, _, _, _, _, _, _]');
-  assert.match(el.message.textContent, /duplicate key was ignored/);
+  el.size.value = '3';
+  el.modulus.value = '1';
+  el.method.value = 'linear';
+  el.method.onchange();
+  for (const key of [1, 2, 3]) insert(el, key);
+  assert.equal(el.array.textContent, '[1, 2, 3]');
+  insert(el, 4);
+  assert.match(el.error.textContent, /Cannot insert 4/);
+  assert.equal(el.key.value, '4');
+  assert.equal(el.array.textContent, '[1, 2, 3]');
+  el.size.value = '4';
+  el.size.oninput();
+  insert(el, 4);
+  assert.equal(el.array.textContent, '[1, 2, 3, 4]');
 });
 
-test('reports probe exhaustion even when other slots are empty', () => {
+test('quadratic probing rejects exhausted sequences while allowing other keys', () => {
   const el = setup();
   el.size.value = '4';
-  el.modulus.value = '1';
-  el.keys.value = '1, 2, 3, 4';
-  el.keys.oninput();
-  assert.equal(el.array.textContent, '[1, 2, _, _]');
-  assert.match(el.message.textContent, /Cannot insert 3/);
-  assert.match(el.message.textContent, /1 remaining key was not processed/);
+  el.modulus.value = '2';
+  el.size.oninput();
+  insert(el, 2);
+  insert(el, 4);
+  insert(el, 6);
+  assert.match(el.error.textContent, /Cannot insert 6/);
+  assert.equal(el.array.textContent, '[2, 4, _, _]');
+  insert(el, 1);
+  assert.equal(el.array.textContent, '[2, 4, 1, _]');
 });
 
-test('linear probing visits consecutive slots and wraps around', () => {
+test('double hashing uses the second hash and handles negative keys', () => {
   const el = setup();
-  el.method.value = 'linear';
-  el.size.value = '5';
-  el.modulus.value = '5';
-  el.keys.value = '4, 9, 14';
-  el.keys.oninput();
-  assert.equal(el.array.textContent, '[9, 14, _, _, 4]');
-});
-
-test('double hashing uses the second hash for each key, including negative keys', () => {
-  const el = setup();
-  el.method.value = 'double';
-  el.method.onchange();
-  assert.equal(el['second-modulus-label'].hidden, false);
   el.size.value = '7';
   el.modulus.value = '1';
   el['second-modulus'].value = '5';
-  el.keys.value = '0, 7, 14, -1';
-  el.keys.oninput();
+  el.method.value = 'double';
+  el.method.onchange();
+  assert.equal(el['second-modulus-label'].hidden, false);
+  for (const key of [0, 7, 14, -1]) insert(el, key);
   assert.equal(el.array.textContent, '[0, -1, _, 7, _, 14, _]');
+  el['second-modulus'].value = '1';
+  el['second-modulus'].oninput();
+  assert.equal(el.array.textContent, '[0, 7, 14, -1, _, _, _]');
   el.method.value = 'linear';
   el.method.onchange();
   assert.equal(el['second-modulus-label'].hidden, true);
 });
 
-test('double hashing reports an exhausted probe cycle with empty slots', () => {
+test('invalid keys and duplicates retain the current table and input', () => {
   const el = setup();
-  el.method.value = 'double';
-  el.size.value = '4';
-  el.modulus.value = '1';
-  el['second-modulus'].value = '2';
-  el.keys.value = '1, 3, 5';
-  el.keys.oninput();
-  assert.equal(el.array.textContent, '[1, _, 3, _]');
-  assert.match(el.message.textContent, /Cannot insert 5/);
+  insert(el, 10);
+  for (const value of ['', '1,2', '1.5', '9007199254740992', '10']) {
+    insert(el, value);
+    assert.notEqual(el.error.textContent, '');
+    assert.equal(el.key.value, value);
+    assert.equal(el.array.textContent, '[10, _, _, _, _, _, _, _, _, _]');
+    assert.equal(el.result.hidden, false);
+  }
 });
 
-test('second hash modulus is validated only for double hashing', () => {
+test('changing settings recalculates without discarding keys on failure', () => {
   const el = setup();
+  el.method.value = 'linear';
+  el.method.onchange();
+  for (const key of [1, 2, 3]) insert(el, key);
+  el.size.value = '2';
+  el.size.oninput();
+  assert.match(el.message.textContent, /Cannot insert 3/);
+  insert(el, 4);
+  assert.match(el.message.textContent, /Cannot insert 3/);
+  el.size.value = '4';
+  el.size.oninput();
+  assert.equal(el.array.textContent, '[2, 1, 3, _]');
+  insert(el, 4);
+  assert.equal(el.array.textContent, '[2, 1, 3, 4]');
+});
+
+test('invalid settings hide stale results and preserve inserted keys', () => {
+  const el = setup();
+  insert(el, 10);
+  el.size.value = '0';
+  el.size.oninput();
+  assert.match(el.error.textContent, /Table size/);
+  assert.equal(el.result.hidden, true);
+  el.size.value = '10';
+  el.size.oninput();
+  assert.equal(el.result.hidden, false);
+  assert.equal(el.array.textContent, '[10, _, _, _, _, _, _, _, _, _]');
   el['second-modulus'].value = '0';
   el.method.value = 'double';
   el.method.onchange();
   assert.match(el.error.textContent, /Second hash modulus/);
-  assert.equal(el.result.hidden, true);
   el.method.value = 'linear';
   el.method.onchange();
   assert.equal(el.error.textContent, '');
-  el.example.onclick();
-  assert.equal(el.method.value, 'quadratic');
-  assert.equal(el['second-modulus'].value, '7');
-  assert.equal(el['second-modulus-label'].hidden, true);
-});
-
-test('invalid inputs hide stale results and reset restores an empty table', () => {
-  const el = setup();
-  const previous = el.array.textContent;
-  for (const [size, modulus, keys] of [
-    ['0', '1', '1'], ['10', '11', '1'], ['10', '2', '1,,2'],
-    ['10', '2', '9007199254740992']
-  ]) {
-    el.size.value = size;
-    el.modulus.value = modulus;
-    el.keys.value = keys;
-    el.keys.oninput();
-    assert.notEqual(el.error.textContent, '');
-    assert.equal(el.result.hidden, true);
-  }
-  el.reset.onclick();
-  assert.equal(el.error.textContent, '');
-  assert.equal(el.keys.value, '');
-  assert.equal(el.array.textContent, '[_, _, _, _, _, _, _, _, _, _]');
-  assert.equal(el.result.hidden, false);
-  el.example.onclick();
-  assert.equal(el.array.textContent, previous);
-});
-
-test('all settings update results immediately and accept a trailing comma while typing', () => {
-  const el = setup();
-  el.keys.value = '1,';
-  el.keys.oninput();
-  assert.equal(el.array.textContent, '[_, 1, _, _, _, _, _, _, _, _]');
-  el.size.value = '4';
-  el.size.oninput();
-  assert.equal(el.array.textContent, '[_, 1, _, _]');
-  el.modulus.value = '1';
-  el.modulus.oninput();
-  assert.equal(el.array.textContent, '[1, _, _, _]');
-  el.keys.value = '1, 3';
-  el.keys.oninput();
-  el.method.value = 'double';
-  el.method.onchange();
-  assert.equal(el.array.textContent, '[1, _, _, _]');
-  assert.match(el.message.textContent, /Cannot insert 3/);
-  el['second-modulus'].value = '2';
-  el['second-modulus'].oninput();
-  assert.equal(el.array.textContent, '[1, _, 3, _]');
-  el['second-modulus'].value = '1';
-  el['second-modulus'].oninput();
-  assert.equal(el.array.textContent, '[1, 3, _, _]');
-  el.keys.value = '';
-  el.keys.oninput();
-  assert.equal(el.error.textContent, '');
-  assert.equal(el.array.textContent, '[_, _, _, _]');
 });
 
 test('hash table route keeps its iframe when switching pages', () => {
@@ -162,7 +158,7 @@ test('hash table route keeps its iframe when switching pages', () => {
   assert.ok(start >= '<script>\n'.length);
   const script = html.slice(start, html.indexOf('</script>', start));
   const frames = [];
-  const links = ['#red-black', '#heaps', '#hash-table', '#asymptotic'].map(hash => ({
+  const links = ['#red-black', '#heaps', '#hash-table'].map(hash => ({
     hash, setAttribute() {}, removeAttribute() {}
   }));
   const document = {

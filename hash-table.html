@@ -12,11 +12,10 @@
     .card{background:white;border:1px solid #dbe2ea;border-radius:16px;padding:20px;margin:18px 0}
     .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
     label{display:flex;flex-direction:column;gap:6px}
-    input,textarea,select{padding:10px;border:1px solid #aab8ca;border-radius:8px;font:inherit}
-    input{width:120px}textarea{width:100%;min-height:70px;resize:vertical}
+    input,select{padding:10px;border:1px solid #aab8ca;border-radius:8px;font:inherit}
+    input{width:120px}#key{width:180px}
     [hidden]{display:none}
     button{padding:11px 16px;border:0;border-radius:8px;background:#e7edf6;color:#182334;font:inherit;cursor:pointer}
-    .muted{color:#526477;font-size:14px}
     #error{color:#b6203b;min-height:24px}
     #message{min-height:28px;font-weight:600}
     #table-wrap{overflow-x:auto}
@@ -30,7 +29,7 @@
 <body>
 <main>
   <h1>Hash Table</h1>
-  <p>Enter integer keys and see the resulting hash table update immediately.</p>
+  <p>Enter one integer key at a time and press Enter or select Insert.</p>
   <section class="card">
     <div class="controls">
       <label for="method">Probing method
@@ -44,12 +43,13 @@
       <label for="modulus">Hash modulus<input id="modulus" type="number" min="1" max="100" step="1" value="2"></label>
       <label for="second-modulus" id="second-modulus-label" hidden>Second hash modulus<input id="second-modulus" type="number" min="1" max="100" step="1" value="7"></label>
     </div>
-    <p><label for="keys">Keys (comma- or space-separated)
-      <textarea id="keys" spellcheck="false">12, 22, 32, 42, 15, 25, 35, 45</textarea>
-    </label></p>
+    <form id="insert-form" class="controls">
+      <label for="key">Key<input id="key" type="number" step="1" placeholder="e.g. 10"></label>
+      <button type="submit">Insert</button>
+    </form>
     <div class="controls">
-      <button id="example">Load example</button>
-      <button id="reset">Reset</button>
+      <button id="example" type="button">Load example</button>
+      <button id="reset" type="button">Reset</button>
     </div>
     <p id="error" role="status" aria-live="polite"></p>
   </section>
@@ -73,7 +73,8 @@
     <p>Negative keys use non-negative remainders. Duplicate keys are ignored.
       Quadratic probing and double hashing may revisit slots and fail even when the table has empty slots;
       double hashing visits every slot only when its step size and the table size are coprime.
-      The operation stops when no slot in the probe sequence is available.</p>
+      A key is not inserted when no slot in its probe sequence is available.
+      Changing settings recalculates the table using the keys already inserted.</p>
   </details>
 </main>
 <script src="js/hash-table.js"></script>

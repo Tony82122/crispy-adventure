@@ -8,10 +8,6 @@ module.exports = merge(common, {
     liveReload: true,
     hot: true,
     open: true,
-    static: [
-      './',
-      { directory: './node_modules/mathjax', publicPath: '/mathjax' },
-      { directory: './node_modules/@mathjax/mathjax-newcm-font/chtml', publicPath: '/mathjax-font' },
-    ],
+    static: './',
   },
 });

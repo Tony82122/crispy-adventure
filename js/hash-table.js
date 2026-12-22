@@ -1,7 +1,8 @@
 'use strict';
 
 const $ = id => document.getElementById(id);
-const exampleKeys = '12, 22, 32, 42, 15, 25, 35, 45';
+const exampleKeys = [12, 22, 32, 42, 15, 25, 35, 45];
+let keys = [];
 function draw(table, message) {
   const header = document.createElement('tr');
   const row = document.createElement('tr');
@@ -34,7 +35,6 @@ function build() {
   const size = Number(sizeText);
   const modulus = Number(modulusText);
   const secondModulus = Number(secondModulusText);
-  const input = $('keys').value.trim();
   if (!sizeText || !Number.isInteger(size) || size < 1 || size > 100) {
     showError('Table size must be an integer from 1 to 100.');
     return;
@@ -51,26 +51,12 @@ function build() {
     showError('Second hash modulus must be an integer from 1 to 100.');
     return;
   }
-  if (input && !/^[+-]?\d+(?:(?:\s*,\s*|\s+)[+-]?\d+)*\s*,?$/.test(input)) {
-    showError('Enter integer keys separated by commas or spaces.');
-    return;
-  }
-  const keys = input ? input.match(/[+-]?\d+/g).map(Number) : [];
-  if (keys.length > 100 || keys.some(key => !Number.isSafeInteger(key))) {
-    showError('Enter at most 100 safe integer keys.');
-    return;
-  }
-
   $('error').textContent = '';
   const table = Array(size).fill(null);
-  let message = keys.length ? 'All keys inserted.' : 'Enter keys to populate the table.';
-  let duplicates = 0;
+  let message = keys.length ? 'All keys inserted.' : 'Enter a key to populate the table.';
+  let success = true;
   for (let keyIndex = 0; keyIndex < keys.length; keyIndex++) {
     const key = keys[keyIndex];
-    if (table.includes(key)) {
-      duplicates++;
-      continue;
-    }
     const hash = ((key % modulus) + modulus) % modulus;
     const step = method === 'double' ? 1 + ((key % secondModulus) + secondModulus) % secondModulus : 1;
     let inserted = false;
@@ -86,26 +72,52 @@ function build() {
     if (!inserted) {
       const remaining = keys.length - keyIndex - 1;
       message = 'Cannot insert ' + key + ': its probe sequence has no empty slot.' +
-        (remaining ? ' ' + remaining + ' remaining key' + (remaining === 1 ? ' was' : 's were') + ' not processed.' : '');
+        (remaining ? ' ' + remaining + ' remaining key' + (remaining === 1 ? ' was' : 's were') + ' not processed.' : '') +
+        ' Change the settings or reset the table.';
+      success = false;
       break;
     }
   }
-  if (duplicates) message += ' ' + duplicates + ' duplicate key' + (duplicates === 1 ? ' was' : 's were') + ' ignored.';
   draw(table, message);
+  return success;
 }
 
+$('insert-form').onsubmit = event => {
+  event.preventDefault();
+  if (!build()) return;
+  const input = $('key').value.trim();
+  const key = Number(input);
+  if (!/^[+-]?\d+$/.test(input) || !Number.isSafeInteger(key)) {
+    $('error').textContent = 'Enter one safe integer key.';
+    return;
+  }
+  if (keys.includes(key)) {
+    $('error').textContent = key + ' is already in the table; duplicate ignored.';
+    return;
+  }
+  keys.push(key);
+  if (!build()) {
+    const message = $('message').textContent;
+    keys.pop();
+    build();
+    $('error').textContent = message;
+    return;
+  }
+  $('key').value = '';
+};
 $('method').onchange = () => {
   $('second-modulus-label').hidden = $('method').value !== 'double';
   build();
 };
-for (const id of ['size', 'modulus', 'second-modulus', 'keys']) $(id).oninput = build;
+for (const id of ['size', 'modulus', 'second-modulus']) $(id).oninput = build;
 $('example').onclick = () => {
   $('method').value = 'quadratic';
   $('second-modulus-label').hidden = true;
   $('size').value = '10';
   $('modulus').value = '2';
   $('second-modulus').value = '7';
-  $('keys').value = exampleKeys;
+  keys = exampleKeys.slice();
+  $('key').value = '';
   build();
 };
 $('reset').onclick = () => {
@@ -114,7 +126,8 @@ $('reset').onclick = () => {
   $('size').value = '10';
   $('modulus').value = '2';
   $('second-modulus').value = '7';
-  $('keys').value = '';
+  keys = [];
+  $('key').value = '';
   build();
 };
 build();
