@@ -14,6 +14,7 @@
     label{display:flex;flex-direction:column;gap:6px}
     input,select{padding:10px;border:1px solid #aab8ca;border-radius:8px;font:inherit}
     input{width:150px}
+    [hidden]{display:none}
     button{padding:11px 16px;border:0;border-radius:8px;background:#e7edf6;color:#182334;font:inherit;cursor:pointer}
     button:disabled{opacity:.4;cursor:default}
     #error,.invalid{color:#b6203b}.valid{color:#247447}
@@ -23,20 +24,30 @@
     li{padding:3px}
     @media(max-width:700px){main{margin:16px auto;padding:0 12px}.card{padding:14px;margin:12px 0}}
   </style>
+  <link rel="stylesheet" href="css/notebook.css">
 </head>
 <body>
 <main>
   <h1>Red-black Tree Checker</h1>
-  <p>Recreate a tree by entering each node's value, color, and position. The checker validates it as entered; it never rearranges or recolors nodes.</p>
+  <p>Enter a value in the red or black field and press Enter or its Add button. The checker validates the tree after each insertion without rearranging or recoloring nodes.</p>
   <section class="card">
-    <form id="node-form" class="controls">
-      <label for="value">Value<input id="value" type="number" step="1" placeholder="e.g. 44"></label>
-      <label for="color">Color<select id="color"><option value="black">Black</option><option value="red">Red</option></select></label>
-      <label for="parent">Parent<select id="parent"><option value="">Root</option></select></label>
-      <label for="side">Position<select id="side"><option value="left">Left child</option><option value="right">Right child</option></select></label>
-      <button type="submit">Add node</button>
-    </form>
+    <div class="controls">
+      <label for="placement">Placement<select id="placement"><option value="automatic">Automatic</option><option value="manual">Manual</option></select></label>
+      <label for="parent" id="parent-label" hidden>Parent<select id="parent"><option value="">Root</option></select></label>
+      <label for="side" id="side-label" hidden>Position<select id="side"><option value="left">Left child</option><option value="right">Right child</option></select></label>
+    </div>
+    <div class="controls">
+      <form id="red-form" class="controls">
+        <label for="red-value">Red node<input id="red-value" type="number" step="1" placeholder="e.g. 14"></label>
+        <button type="submit">Add red</button>
+      </form>
+      <form id="black-form" class="controls">
+        <label for="black-value">Black node<input id="black-value" type="number" step="1" placeholder="e.g. 44"></label>
+        <button type="submit">Add black</button>
+      </form>
+    </div>
     <p id="error" role="status" aria-live="polite"></p>
+    <p>Automatic placement follows binary search tree ordering, so enter nodes in insertion order. Use manual placement to recreate trees with incorrect ordering, such as the screenshot example.</p>
     <div class="controls">
       <button id="undo" type="button">Undo last node</button>
       <button id="example" type="button">Load screenshot example</button>

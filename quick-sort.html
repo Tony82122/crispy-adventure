@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quick Sort Partition</title>
+  <style>
+    .controls{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+    label{display:flex;flex-direction:column;gap:6px}
+    textarea{width:100%;min-height:80px;padding:10px;resize:vertical}
+    input,select{padding:10px}
+    input{width:120px}
+    #error{color:#a32236}
+    #array{overflow-wrap:anywhere;font-size:1.2rem}
+    #steps{max-height:360px;overflow:auto;padding-left:28px}
+    #steps li{padding:4px 0;overflow-wrap:anywhere}
+    .tree-scroll{overflow:auto;padding:12px 0 24px}
+    .partition-tree,.partition-tree ul{list-style:none;margin:0;padding:0}
+    .partition-tree{display:flex;width:max-content;min-width:100%;justify-content:center}
+    .partition-tree li{text-align:center}
+    .tree-node{display:inline-block;max-width:320px;min-width:110px;padding:8px 12px;border:1px solid #96978e;border-radius:4px;background:#fffefa;overflow-wrap:anywhere}
+    .tree-node p{margin:0}
+    .tree-label{font-size:.8rem;color:#595a54}
+    .tree-pivot{font-size:.85rem}
+    .tree-children{display:flex;justify-content:center;padding-top:24px!important}
+    .tree-children>li{position:relative;padding:0 10px}
+    .tree-children>li::before{content:"";position:absolute;top:-24px;left:50%;height:24px;border-left:1px solid #85867e}
+    .tree-children>li::after{content:"";position:absolute;top:-24px;left:0;width:100%;border-top:1px solid #85867e}
+    .tree-children>li:first-child::after{left:50%;width:50%}
+    .tree-children>li:last-child::after{width:50%}
+    .tree-children>li:only-child::after{display:none}
+    [hidden]{display:none}
+  </style>
+  <link rel="stylesheet" href="css/notebook.css">
+</head>
+<body>
+<main>
+  <h1>Quick Sort Partition</h1>
+  <p>Draw one partition or follow the partitions until the array is sorted.</p>
+  <form id="partition-form" class="card" novalidate>
+    <label for="values">Values (integers separated by commas or spaces)
+      <textarea id="values" spellcheck="false" placeholder="e.g. 8, 3, 7, 4, 9, 2, 6"></textarea>
+    </label>
+    <div class="controls">
+      <label for="scheme">Partition scheme
+        <select id="scheme"><option value="lomuto">Lomuto</option><option value="hoare">Hoare</option></select>
+      </label>
+      <label for="mode">Drawing
+        <select id="mode"><option value="single">One partition</option><option value="full">Complete quick sort</option></select>
+      </label>
+      <label for="pivot">First pivot position (1-based)
+        <input id="pivot" type="number" min="1" step="1" value="1">
+      </label>
+      <button type="submit">Partition</button>
+      <button type="button" id="example">Load example</button>
+    </div>
+    <p id="error" role="status" aria-live="polite"></p>
+  </form>
+  <section id="result" class="card" hidden aria-live="polite">
+    <h2 id="result-heading">Partitioned array</h2>
+    <p id="array"></p>
+    <p id="summary"></p>
+    <h2>Partition drawing</h2>
+    <p>Read from top to bottom. Scroll sideways to see wider drawings.</p>
+    <div class="tree-scroll" tabindex="0" role="region" aria-label="Partition drawing">
+      <ul id="tree" class="partition-tree"></ul>
+    </div>
+    <h2>First partition steps</h2>
+    <ol id="steps"></ol>
+  </section>
+  <details class="card">
+    <summary>How the schemes work</summary>
+    <p>Lomuto moves the selected pivot to the end and places it in its final position. Values equal to the pivot go on its left.</p>
+    <p>Hoare moves the selected pivot to the start, then scans from both ends. It returns a boundary between two partitions; the pivot itself is not necessarily at that boundary or in its final sorted position. Equal values may appear on either side.</p>
+    <p>In complete quick sort, the first pivot uses the chosen position. Each later partition uses its last value as the pivot. The drawing shows the actual partitions produced by the selected scheme.</p>
+  </details>
+</main>
+<script src="js/quick-sort.js"></script>
+</body>
+</html>

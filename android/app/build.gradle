@@ -1,0 +1,50 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.github.tony82122.algorithmspractice'
+    compileSdk 35
+    buildToolsVersion '35.0.0'
+
+    defaultConfig {
+        applicationId 'com.github.tony82122.algorithmspractice'
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+
+    sourceSets {
+        main.assets.srcDir layout.buildDirectory.dir('generated/web-assets')
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}
+
+def projectRoot = rootProject.projectDir.parentFile
+def buildWeb = tasks.register('buildWeb', Exec) {
+    workingDir projectRoot
+    if (System.getProperty('os.name').toLowerCase().contains('windows')) {
+        commandLine 'cmd', '/c', 'npm.cmd', 'run', 'build'
+    } else {
+        commandLine 'npm', 'run', 'build'
+    }
+}
+
+def copyWebAssets = tasks.register('copyWebAssets', Sync) {
+    dependsOn buildWeb
+    from new File(projectRoot, 'dist')
+    into layout.buildDirectory.dir('generated/web-assets')
+}
+
+tasks.named('preBuild').configure {
+    dependsOn copyWebAssets
+}

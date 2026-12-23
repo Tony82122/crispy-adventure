@@ -158,7 +158,7 @@ test('hash table route keeps its iframe when switching pages', () => {
   assert.ok(start >= '<script>\n'.length);
   const script = html.slice(start, html.indexOf('</script>', start));
   const frames = [];
-  const links = ['#red-black', '#heaps', '#hash-table', '#tree-checker'].map(hash => ({
+  const links = ['#red-black', '#heaps', '#hash-table', '#tree-checker', '#asymptotic'].map(hash => ({
     hash, setAttribute() {}, removeAttribute() {}
   }));
   const document = {
@@ -183,4 +183,8 @@ test('hash table route keeps its iframe when switching pages', () => {
   assert.equal(frames[2].src, 'tree-checker.html');
   assert.equal(frames[2].title, 'Red-black tree checker');
   assert.equal(frames[0].hidden, true);
+  location.hash = '#asymptotic';
+  window.hashchange();
+  assert.equal(frames[3].src, 'asymptotic.html');
+  assert.equal(frames[3].title, 'Big O analysis');
 });

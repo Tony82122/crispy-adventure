@@ -4,3 +4,6 @@
 node_modules
 dist
 .cache
+android/.gradle/
+android/local.properties
+android/**/build/

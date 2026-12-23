@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Big O Analysis</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#eef2f6;color:#182334;font:16px system-ui,sans-serif}
+    main{max-width:1100px;margin:36px auto;padding:0 20px}
+    p,li{line-height:1.6}
+    .card{background:white;border:1px solid #dbe2ea;border-radius:16px;padding:20px;margin:18px 0}
+    label{display:block;font-weight:600;margin-bottom:8px}
+    textarea,select{padding:10px;border:1px solid #aab8ca;border-radius:8px;font:inherit}
+    textarea{width:100%;min-height:90px;resize:vertical;font-family:ui-monospace,monospace}
+    select{min-height:44px}
+    button{padding:11px 16px;border:0;border-radius:8px;background:#e7edf6;color:#182334;font:inherit;cursor:pointer;margin:8px 8px 0 0}
+    .muted{color:#526477;font-size:14px}
+    .error{color:#b6203b}.answer{font-size:1.2rem;font-weight:700;overflow-wrap:anywhere}
+    .result-item+ .result-item{border-top:1px solid #dbe2ea;margin-top:20px;padding-top:16px}
+    .result-item h3{overflow-wrap:anywhere}
+    code{background:#eef2f6;padding:2px 5px}
+    @media(max-width:700px){main{margin:16px auto;padding:0 12px}.card{padding:14px;margin:12px 0}}
+  </style>
+  <link rel="stylesheet" href="css/notebook.css">
+</head>
+<body>
+<main>
+  <h1>Big O Analysis</h1>
+  <p>Analyse functions or solve recurrences with the Master Theorem.</p>
+  <section class="card">
+    <label for="mode">Analysis</label>
+    <select id="mode">
+      <option value="function">Analyse T(n)</option>
+      <option value="master">Master Theorem</option>
+    </select>
+    <p><label for="expression" id="expression-label">Functions T(n), one per line</label>
+      <textarea id="expression" rows="5" spellcheck="false" placeholder="e.g. 20sqrt(n) + n + 31/n"></textarea></p>
+    <button id="example" type="button">Load example</button>
+    <button id="clear" type="button">Clear results</button>
+    <p class="muted" id="hint"></p>
+    <p id="input-status" role="status" aria-live="polite"></p>
+  </section>
+  <section class="card" aria-live="polite">
+    <h2>Results</h2>
+    <p id="status"></p>
+    <p class="muted">Numeric exponents and exponential bases may be rounded.</p>
+    <div id="results"></div>
+  </section>
+  <details class="card">
+    <summary>Supported inputs and assumptions</summary>
+    <p>Enter plain text or paste supported LaTeX, for example <code>\frac{n}{2} + n^{2}\log n</code> or <code>T(n)=2T(\frac{n}{2})+n</code>. Supported LaTeX includes fractions, square roots, numeric exponents, logarithms, and multiplication. Only the expression forms described below can be analysed; unsupported commands and syntax show an error.</p>
+    <p>Use positive sums, products and quotients of constants, powers of n, log(n), sqrt(...), n!, and positive constant-base exponentials such as 2^n. Subtraction, zero terms and cancellation are not supported. Use parentheses for fractions and powers, for example n^(1/2).</p>
+    <p>Master Theorem inputs must be T(n) = aT(n/b) + f(n), with integer a ≥ 1 and b &gt; 1. The solver supports polynomial and logarithmic f(n), assumes constant positive base-case cost, and uses the extended theorem for logarithmic factors.</p>
+    <p>Results describe growth as n approaches infinity. The displayed O, Ω and Θ bounds use the tight growth form; other looser bounds may also be valid. Numeric exponents and exponential bases may be rounded; displayed decimals are approximations where rounding occurs.</p>
+  </details>
+</main>
+<script src="js/asymptotic.js"></script>
+</body>
+</html>

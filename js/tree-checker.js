@@ -1,24 +1,36 @@
 'use strict';
 
+function orderingIssues(root) {
+  const issues = [];
+  function visit(node, lower, upper) {
+    if (!node) return;
+    if (node.value <= lower || node.value >= upper) {
+      issues.push('Node ' + node.value + ' violates binary search tree ordering.');
+    }
+    visit(node.left, lower, node.value);
+    visit(node.right, node.value, upper);
+  }
+  visit(root, -Infinity, Infinity);
+  return issues;
+}
+
 function validateTree(root) {
   const issues = [];
   if (!root) return issues;
   if (root.color !== 'black') issues.push('The root must be black.');
-  function visit(node, lower, upper) {
+  issues.push(...orderingIssues(root));
+  function visit(node) {
     if (!node) return 1;
-    if (node.value <= lower || node.value >= upper) {
-      issues.push('Node ' + node.value + ' violates binary search tree ordering.');
-    }
     if (node.color === 'red' &&
       ((node.left && node.left.color === 'red') || (node.right && node.right.color === 'red'))) {
       issues.push('Red node ' + node.value + ' has a red child.');
     }
-    const left = visit(node.left, lower, node.value);
-    const right = visit(node.right, node.value, upper);
+    const left = visit(node.left);
+    const right = visit(node.right);
     if (left !== right) issues.push('Black heights differ at node ' + node.value + '.');
     return Math.max(left, right) + (node.color === 'black' ? 1 : 0);
   }
-  visit(root, -Infinity, Infinity);
+  visit(root);
   return issues;
 }
 
@@ -37,6 +49,9 @@ if (typeof document !== 'undefined') {
   }
 
   function draw() {
+    const manual = $('placement').value === 'manual';
+    $('parent-label').hidden = !manual;
+    $('side-label').hidden = !manual;
     const parentSelect = $('parent');
     const selected = parentSelect.value;
     parentSelect.replaceChildren();
@@ -54,8 +69,8 @@ if (typeof document !== 'undefined') {
       });
       if (nodes[Number(selected)] && selected !== '') parentSelect.value = selected;
     }
-    parentSelect.disabled = !root;
-    $('side').disabled = !root;
+    parentSelect.disabled = !root || !manual;
+    $('side').disabled = !root || !manual;
     $('undo').disabled = !root;
 
     const svg = $('tree');
@@ -101,9 +116,9 @@ if (typeof document !== 'undefined') {
     }));
   }
 
-  $('node-form').onsubmit = event => {
-    event.preventDefault();
-    const text = $('value').value.trim(), value = Number(text), color = $('color').value;
+  function submitNode(color) {
+    const input = $(color + '-value');
+    const text = input.value.trim(), value = Number(text);
     if (!/^[+-]?\d+$/.test(text) || !Number.isSafeInteger(value)) {
       $('error').textContent = 'Enter one safe integer value.';
       return;
@@ -116,19 +131,48 @@ if (typeof document !== 'undefined') {
       $('error').textContent = 'The checker supports at most 100 nodes.';
       return;
     }
-    const parentIndex = $('parent').value;
-    const parent = root && parentIndex !== '' ? nodes[Number(parentIndex)] : null;
-    const side = $('side').value;
-    if (!['red', 'black'].includes(color) || (root && (!parent || !['left', 'right'].includes(side)))) {
-      $('error').textContent = 'Select a valid color, parent, and position.';
+    const placement = $('placement').value;
+    if (!['automatic', 'manual'].includes(placement)) {
+      $('error').textContent = 'Select a valid placement mode.';
       return;
+    }
+    let parent = null, side = null;
+    if (root && placement === 'automatic') {
+      if (orderingIssues(root).length) {
+        $('error').textContent = 'Automatic placement requires a tree with valid search-tree ordering. Use manual placement or reset the tree.';
+        return;
+      }
+      let current = root;
+      while (current) {
+        parent = current;
+        side = value < current.value ? 'left' : 'right';
+        current = current[side];
+      }
+    } else if (root) {
+      const parentIndex = $('parent').value;
+      parent = parentIndex !== '' ? nodes[Number(parentIndex)] : null;
+      side = $('side').value;
+      if (!parent || !['left', 'right'].includes(side)) {
+        $('error').textContent = 'Select a valid parent and position.';
+        return;
+      }
     }
     if (parent && parent[side]) {
       $('error').textContent = 'That position is already occupied. Choose another position.';
       return;
     }
     addNode(value, color, parent, side);
-    $('value').value = '';
+    input.value = '';
+    $('error').textContent = '';
+    draw();
+  }
+  for (const color of ['red', 'black']) {
+    $(color + '-form').onsubmit = event => {
+      event.preventDefault();
+      submitNode(color);
+    };
+  }
+  $('placement').onchange = () => {
     $('error').textContent = '';
     draw();
   };
@@ -143,11 +187,13 @@ if (typeof document !== 'undefined') {
   $('reset').onclick = () => {
     root = null;
     nodes = [];
-    $('value').value = '';
+    $('red-value').value = '';
+    $('black-value').value = '';
     $('error').textContent = '';
     draw();
   };
   $('example').onclick = () => {
+    $('placement').value = 'manual';
     root = null;
     nodes = [];
     addNode(44, 'black', null, null);
@@ -159,7 +205,8 @@ if (typeof document !== 'undefined') {
     addNode(79, 'black', nodes[2], 'right');
     addNode(30, 'black', nodes[5], 'right');
     addNode(63, 'red', nodes[6], 'left');
-    $('value').value = '';
+    $('red-value').value = '';
+    $('black-value').value = '';
     $('error').textContent = '';
     draw();
   };
